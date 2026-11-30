@@ -141,12 +141,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;colo
 </main>
 </div>
 <div class="toast" id="toast" role="status"></div>
-const SUPABASE_URL = 'https://minfgjlxijacbhkydtkm.supabase.co';
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 const $=id=>document.getElementById(id);
 const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const num=id=>Math.max(0,Number($(id).value)||0);
 // Configure com a API URL e a Publishable key do seu projeto Supabase.
-const SUPABASE_URL = 'https://minfgjlxijacbhkydtkm.supabase.co/rest/v1/';
+const SUPABASE_URL = 'https://minfgjlxijacbhkydtkm.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_9MwWkAvON1XGdt_iGhq9tg_X2g1V-mk';
 const supabaseReady = SUPABASE_URL.startsWith('https://') && SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_');
 const supabase = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
@@ -159,12 +160,12 @@ async function loadCloudData(){
   supabase.from('Vendas').select('*').order('created_at',{ascending:false})
  ]);
  if(pr.error) throw pr.error; if(sr.error) throw sr.error;
- products=(pr.data||[]).map(x=>({id:x.id,name:x.Nome,channel:x.Canal||'Venda direta / outro',cost:Number(x.Custo)||0,price:Number(x.Preco_venda)||0}));
- sales=(sr.data||[]).map(x=>({id:x.id,name:x.Produto,channel:x.Canal||'Venda direta / outro',date:x.Data_venda,price:Number(x.Valor_venda)||0,cost:Number(x.Custo_total)||0,profit:Number(x.Lucro)||0}));
+ products=(pr.data||[]).map(x=>({id:x.id,name:x.Nome,channel:'Venda direta / outro',cost:Number(x.Custo)||0,price:Number(x.Preco_venda)||0}));
+ sales=(sr.data||[]).map(x=>({id:x.id,name:x.Produto,channel:'Venda direta / outro',date:x.Data_venda,price:Number(x.Valor_venda)||0,cost:(Number(x.Valor_venda)||0)-(Number(x.Lucro)||0),profit:Number(x.Lucro)||0}));
  write('products',products);write('sales',sales);
 }
-async function saveCloudProduct(p){const {error}=await supabase.from('Produtos').insert({User_id:currentUser.id,Nome:p.name,Custo:p.cost,Preco_venda:p.price,Canal:p.channel});if(error)throw error;await loadCloudData()}
-async function saveCloudSale(v){const {error}=await supabase.from('Vendas').insert({User_id:currentUser.id,Produto:v.name,Quantidade:1,Valor_venda:v.price,Custo_total:v.cost,Lucro:v.profit,Data_venda:v.date,Canal:v.channel});if(error)throw error;await loadCloudData()}
+async function saveCloudProduct(p){const {error}=await supabase.from('Produtos').insert({User_id:currentUser.id,Nome:p.name,Custo:p.cost,Preco_venda:p.price});if(error)throw error;await loadCloudData()}
+async function saveCloudSale(v){const {error}=await supabase.from('Vendas').insert({User_id:currentUser.id,Produto:v.name,Quantidade:1,Valor_venda:v.price,Lucro:v.profit,Data_venda:v.date});if(error)throw error;await loadCloudData()}
 async function deleteCloud(table,id){const {error}=await supabase.from(table).delete().eq('id',id).eq('User_id',currentUser.id);if(error)throw error;await loadCloudData()}
 function showAuthError(msg){$('authError').textContent=msg||''}
 function updateAuthMode(){ $('authTitle').textContent=authMode==='login'?'Entre na sua conta':'Crie sua conta';$('authSubmit').textContent=authMode==='login'?'Entrar':'Criar conta';$('authToggle').textContent=authMode==='login'?'Criar uma conta':'Já tenho uma conta';$('authPassword').autocomplete=authMode==='login'?'current-password':'new-password'; }
