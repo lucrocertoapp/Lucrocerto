@@ -234,13 +234,13 @@ const read=(key)=>{try{return JSON.parse(localStorage.getItem('lucrocerto_'+key)
 const write=(key,data)=>localStorage.setItem('lucrocerto_'+key,JSON.stringify(data));
 async function loadCloudData(){
  const [pd,sd]=await Promise.all([dbRequest('Produtos','?select=*&order=created_at.desc'),dbRequest('Vendas','?select=*&order=created_at.desc')]);
- products=(pd||[]).map(x=>({id:x.id,name:x.Nome,channel:x.Canal||'Venda direta / outro',cost:Number(x.Custo)||0,price:Number(x.Preco_venda)||0}));
- sales=(sd||[]).map(x=>({id:x.id,name:x.Produto,channel:x.Canal||'Venda direta / outro',date:x.Data_venda,price:Number(x.Valor_venda)||0,cost:(Number(x.Valor_venda)||0)-(Number(x.Lucro)||0),profit:Number(x.Lucro)||0,costDetails:x.Detalhes_custos||null}));
+ products=(pd||[]).map(x=>({id:x.id,name:x.Nome,channel:'Venda direta / outro',cost:Number(x.Custo)||0,price:Number(x.Preco_venda)||0}));
+ sales=(sd||[]).map(x=>({id:x.id,name:x.Produto,channel:'Venda direta / outro',date:x.Data_venda,price:Number(x.Valor_venda)||0,cost:(Number(x.Valor_venda)||0)-(Number(x.Lucro)||0),profit:Number(x.Lucro)||0,costDetails:null}));
  write('products',products);write('sales',sales);
 }
 async function dbRequest(table,query='',options={}){if(!accessToken||!currentUser)throw new Error('Sua sessão expirou. Entre novamente.');return requestJson(SUPABASE_URL+'/rest/v1/'+table+query,{...options,headers:{...authHeaders(),'Prefer':'return=minimal'}});}
-async function saveCloudProduct(p){await dbRequest('Produtos','',{method:'POST',body:JSON.stringify({User_id:currentUser.id,Nome:p.name,Canal:p.channel,Custo:p.cost,Preco_venda:p.price})});await loadCloudData()}
-async function saveCloudSale(v){await dbRequest('Vendas','',{method:'POST',body:JSON.stringify({User_id:currentUser.id,Produto:v.name,Canal:v.channel,Quantidade:1,Valor_venda:v.price,Lucro:v.profit,Data_venda:v.date,Detalhes_custos:v.costDetails||null})});await loadCloudData()}
+async function saveCloudProduct(p){await dbRequest('Produtos','',{method:'POST',body:JSON.stringify({User_id:currentUser.id,Nome:p.name,Custo:p.cost,Preco_venda:p.price})});await loadCloudData()}
+async function saveCloudSale(v){await dbRequest('Vendas','',{method:'POST',body:JSON.stringify({User_id:currentUser.id,Produto:v.name,Quantidade:1,Valor_venda:v.price,Lucro:v.profit,Data_venda:v.date})});await loadCloudData()}
 async function deleteCloud(table,id){await dbRequest(table,'?id=eq.'+encodeURIComponent(id)+'&User_id=eq.'+encodeURIComponent(currentUser.id),{method:'DELETE'});await loadCloudData()}
 function showAuthError(msg){$('authError').textContent=msg||''}
 function setAuthMode(mode){
