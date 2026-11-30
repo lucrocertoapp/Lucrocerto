@@ -1,0 +1,7 @@
+project_id = "minfgjlxijacbhkydtkm"
+
+[functions.criar-assinatura]
+verify_jwt = true
+
+[functions.mercado-pago-webhook]
+verify_jwt = false
